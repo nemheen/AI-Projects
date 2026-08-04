@@ -1,0 +1,12 @@
+# Sliding window attention on the drafter — Phase 4. See implementation plan Section 4.
+window:
+  primary_size: 1024
+  alternative_size: 2048
+  active_size: 1024                           # default (configurable)
+  type: "symmetric-bidirectional"             # each query attends to window/2 on each side
+  implementation: "flash-attn-block-sparse"   # options: flash-attn | banded-mask | kv-slice
+
+scope:
+  models: ["drafter"]                         # target uses full attention
+  kv_cache: "full"                            # no eviction; window applied at kernel level
+  fallback: "full-attention"                  # when seq_len <= window_size

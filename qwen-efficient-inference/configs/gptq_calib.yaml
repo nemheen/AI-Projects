@@ -1,0 +1,22 @@
+# GPTQ quantization of the drafter — Phase 3. See implementation plan Section 4.
+calibration:
+  n_conversations: 256                        # sampled from INT4-target-generated dataset
+  anchors_per_conversation: 16                # strided anchor positions in assistant region
+  n_blocks_total: 4096                        # 256 x 16
+  keep_natural_length: true                   # do not truncate calibration samples
+  source_data_dir: "data/drafter"
+
+quantization:
+  method: "gptq"
+  scheme: "groupwise-symmetric-int4"
+  group_size: 128
+  hessian_dampening: 0.01
+  layers: "all"                               # attention + FFN + output linear layers
+  fallback_methods: ["awq", "rtn"]            # if GPTQ acceptance length degrades
+
+validation:
+  benchmark: "gsm8k"
+  expected_mean_acceptance_length: 4.98       # paper: BF16 5.03 -> INT4 4.98
+
+logging:
+  save_dir: "checkpoints/drafter_int4"

@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Model checkpoints / training artifacts
+checkpoints/
+runs/
+wandb/
+
+# Data / caches
+data/
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+*.onnx
+.cache/
+.huggingface/
+
+# Environment / secrets
+.env
+
+# Notebooks (uncomment if you don't want them tracked)
+#.ipynb_checkpoints/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log

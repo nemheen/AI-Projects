@@ -1,0 +1,35 @@
+# QAD training — Phase 1 (Quantize the Target). See implementation plan Section 4.
+model:
+  teacher_id: "Qwen/Qwen3.5-4B"              # frozen BF16 teacher
+  student_awq_id: "cyankiwi/Qwen3.5-4B-AWQ-4bit"  # AWQ INT4 source (dequantized to BF16, fake-quantized)
+  quant: "symmetric-int4"
+  int4_range: [-8, 7]
+  group_size: 128                             # original AWQ group size
+  hidden_state_layers: 4                      # target layers providing hidden states to drafter (assumption)
+
+data:
+  dataset_id: "nvidia/Nemotron-Post-Training-Dataset-v2"
+  seq_len: 16384
+  n_conversations_full: 220000                # ~440M tokens total
+  n_conversations_validate: 10000             # 10% subset for pipeline validation
+
+training:
+  optimizer: "adamw_8bit"                     # bitsandbytes
+  learning_rate: 2.0e-6
+  lr_schedule: "cosine"
+  warmup_ratio: 0.03
+  effective_batch_size: 16
+  grad_accumulation_steps: 1                  # set >1 if VRAM-limited
+  total_steps: 8000
+  validate_steps: 5000                        # best checkpoint step
+  eval_every: 500
+  gradient_clipping: 1.0
+  loss: "forward_kl"                          # per-token, averaged
+  grad_checkpointing: true
+
+validation_datasets: [SciQ, BoolQ, PIQA, HellaSwag]
+
+logging:
+  project: "qwen-qad"
+  log_every: 10
+  save_dir: "checkpoints/qad"

@@ -1,0 +1,36 @@
+# DFlash drafter training — Phase 2 (single-stage on INT4 target). See implementation plan Section 4.
+model:
+  n_layers: 5
+  hidden_dim: 2560
+  block_size: 16                              # draft tokens per forward pass
+  n_params_approx: 537000000                  # ~537M in BF16 (~1 GB)
+  target_hidden_state_layers: 4               # last N target layers used for conditioning (assumption)
+
+data:
+  n_conversations_full: 400000
+  n_conversations_validate: 40000             # 10% subset for validation
+  max_seq_len: 3072
+  n_anchors: 512                              # anchors per sequence (assumption: ~every 6 tokens)
+  data_dir: "data/drafter"
+
+training:
+  loss: "masked_token_ce"
+  loss_decay_gamma: 7.0                       # position-dependent decay over block positions
+  optimizer: "adamw"
+  learning_rate: 1.0e-3
+  lr_schedule: "cosine"
+  warmup_ratio: 0.04
+  effective_batch_size: 32
+  gradient_clipping: 1.0
+  epochs: 2
+  eval_every_epochs: 1
+  grad_checkpointing: true
+
+validation:
+  benchmark: "gsm8k"
+  target_mean_acceptance_length: 4.9          # paper: 5.03 (two-stage), ~4.97 (single-stage)
+
+logging:
+  project: "qwen-dflash-drafter"
+  log_every: 10
+  save_dir: "checkpoints/drafter"
