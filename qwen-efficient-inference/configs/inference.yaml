@@ -1,0 +1,25 @@
+# End-to-end inference pipeline — Phase 5. See implementation plan Section 4.
+models:
+  target:
+    format: "W4A16"                           # AWQ INT4 weights + FP16 activations
+    checkpoint: "checkpoints/qad"             # QAD-recovered INT4 target (or raw AWQ)
+  drafter:
+    format: "W4A16"                           # GPTQ INT4 weights + FP16 activations
+    checkpoint: "checkpoints/drafter_int4"
+
+decoding:
+  draft_block_size: 16
+  verification: "greedy"                      # argmax; accept until first mismatch
+  max_new_tokens: 256                         # options: 256 / 512
+  hidden_state_layers: 4
+  cache_hidden_states: true
+
+hardware:
+  gpu: "A10G"
+  vram_budget_gb: 24
+  expected_speedup_over_bf16: 3.5             # stretch: 6.978x
+
+benchmarks:
+  latency: {warmup_runs: 3, seq_len: [64, 2048, 8192], gen_tokens: 256}
+  acceptance: ["gsm8k", "humaneval", "longbench_v2"]
+  quality: ["mmlu_pro", "ifeval", "gpqa_diamond"]

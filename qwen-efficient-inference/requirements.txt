@@ -1,0 +1,14 @@
+# Runtime dependencies (mirror of pyproject.toml). Install with: pip install -r requirements.txt
+torch>=2.4.0
+transformers>=4.45.0
+accelerate>=0.34.0
+autoawq>=0.2.8
+auto-gptq>=0.7.1
+bitsandbytes>=0.43.0
+flash-attn>=2.6.0
+datasets>=2.20.0
+wandb>=0.17.0
+huggingface_hub>=0.24.0
+numpy>=1.26.0
+tqdm>=4.66.0
+pyyaml>=6.0
